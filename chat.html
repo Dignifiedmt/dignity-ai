@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Manrope:wght@400;500;700;800&family=Noto+Sans:wght@400;500;700;900"
+    />
+    <title>DignityAI Chat</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .fade-in { animation: fadeIn 0.8s ease-in-out; }
+      .message-bubble { transition: all 0.3s ease; }
+      .message-bubble:hover { transform: scale(1.02); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+      .border-fine { border: 1px solid #d1d5db; border-radius: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+      .bg-gradient { background: linear-gradient(135deg, #652bee, #8b5cf6); }
+      body { background-color: #f9fafb; }
+      .chat-container { max-width: 640px; margin: 0 auto; }
+      .btn-hover { transition: all 0.3s ease; }
+      .btn-hover:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+      @media (max-width: 480px) {
+        .chat-container { padding: 1rem; }
+        .chat-input-container { flex-direction: column; gap: 0.5rem; }
+        .send-btn { width: 100%; }
+      }
+    </style>
+  </head>
+  <body class="bg-gradient-to-br from-purple-100 to-indigo-100">
+    <div id="chat-page" class="chat-container fade-in" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+      <div class="flex items-center bg-white p-4 pb-2 justify-between border-b border-fine shadow-sm">
+        <a href="index.html" id="back-btn" class="text-[#131118] flex size-12 shrink-0 items-center transition-transform hover:scale-110" data-icon="ArrowLeft" data-size="24px" data-weight="regular">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+            <path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"></path>
+          </svg>
+        </a>
+        <h2 class="text-[#131118] text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-12">DignityAI</h2>
+      </div>
+      <div class="w-full bg-white shadow-lg rounded-lg p-6">
+        <h1 class="text-2xl font-bold text-center mb-4 text-[#131118]">DignityAI Chat</h1>
+        <p class="text-sm text-[#6d6189] mb-4 text-center">Ask about any topic to get a summary from Wikipedia!</p>
+        <div id="chat-container" class="h-96 overflow-y-auto border-fine rounded-lg p-4 mb-4 bg-[#f1f0f4]">
+          <!-- Chat messages will be appended here -->
+        </div>
+        <div class="flex chat-input-container">
+          <input
+            id="user-input"
+            type="text"
+            placeholder="Ask about a topic (e.g., Python programming)..."
+            class="flex-1 p-2 border-fine rounded-l-lg focus:outline-none focus:ring-2 focus:ring-[#652bee] bg-[#f1f0f4] text-[#131118] placeholder:text-[#6d6189]"
+          />
+          <button
+            id="send-btn"
+            class="send-btn bg-[#652bee] text-white px-4 py-2 rounded-r-lg hover:bg-[#7c3aed] btn-hover"
+          >
+            Send
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const backBtn = document.getElementById('back-btn');
+
+        // Check DOM elements
+        if (!chatContainer || !userInput || !sendBtn || !backBtn) {
+          console.error('DOM elements missing:', {
+            chatContainer: !!chatContainer,
+            userInput: !!userInput,
+            sendBtn: !!sendBtn,
+            backBtn: !!backBtn
+          });
+          alert('Error: Some page elements failed to load. Please check the console.');
+          return;
+        }
+
+        // Add initial AI message
+        addMessage('Hello, how can I assist you today? Ask me anything, and I\'ll fetch info from Wikipedia!', false);
+
+        // Function to add a message to the chat container
+        function addMessage(content, isUser, isLoading = false) {
+          console.log(`Adding message${isLoading ? ' (loading)' : ''}: ${content.substring(0, 50)}${content.length > 50 ? '...' : ''}`);
+          const messageDiv = document.createElement('div');
+          messageDiv.className = `p-2 my-2 rounded-lg message-bubble ${
+            isUser ? 'bg-[#652bee] text-white ml-10' : isLoading ? 'bg-gray-200 text-[#131118] mr-10' : 'bg-[#f1f0f4] text-[#131118] mr-10'
+          }`;
+          messageDiv.innerHTML = `<p class="text-sm">${content}</p>`;
+          chatContainer.appendChild(messageDiv);
+          chatContainer.scrollTop = chatContainer.scrollHeight; // Auto-scroll to bottom
+        }
+
+        // Function to fetch Wikipedia summary
+        async function getWikipediaSummary(query) {
+          try {
+            console.log('Fetching Wikipedia search for:', query);
+            const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`;
+            const searchResponse = await fetch(searchUrl, { method: 'GET', headers: { 'Accept': 'application/json' } });
+            if (!searchResponse.ok) {
+              throw new Error(`Search API error! Status: ${searchResponse.status}`);
+            }
+            const searchData = await searchResponse.json();
+            console.log('Wikipedia search response:', searchData);
+
+            if (searchData.query.search.length === 0) {
+              console.log('No Wikipedia results found');
+              return 'Sorry, I couldn’t find any information on that topic. Try another query!';
+            }
+
+            const pageTitle = searchData.query.search[0].title;
+            console.log('Fetching extract for page:', pageTitle);
+            const summaryUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro&explaintext&titles=${encodeURIComponent(pageTitle)}&format=json&origin=*`;
+            const summaryResponse = await fetch(summaryUrl, { method: 'GET', headers: { 'Accept': 'application/json' } });
+            if (!summaryResponse.ok) {
+              throw new Error(`Extract API error! Status: ${summaryResponse.status}`);
+            }
+            const summaryData = await summaryResponse.json();
+            console.log('Wikipedia extract response:', summaryData);
+
+            const page = Object.values(summaryData.query.pages)[0];
+            const summary = page.extract || 'No summary available for this topic.';
+            return summary.length > 1000 ? summary.substring(0, 1000) + '...' : summary;
+          } catch (error) {
+            console.error('Error fetching from Wikipedia:', error.message);
+            return 'Sorry, something went wrong while fetching information. Please check your connection and try again.';
+          }
+        }
+
+        // Handle send button click
+        sendBtn.addEventListener('click', async () => {
+          console.log('Send button clicked');
+          const message = userInput.value.trim();
+          if (!message) {
+            console.warn('Empty message entered');
+            return;
+          }
+
+          addMessage(message, true);
+          userInput.value = ''; // Clear input
+          addMessage('Searching Wikipedia...', false, true);
+          const response = await getWikipediaSummary(message);
+          chatContainer.lastChild.remove();
+          addMessage(response, false);
+        });
+
+        // Allow sending message with Enter key
+        userInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            console.log('Enter key pressed');
+            sendBtn.click();
+          }
+        });
+      });
+    </script>
+  </body>
+  </html>
