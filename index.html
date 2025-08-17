@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Manrope:wght@400;500;700;800&family=Noto+Sans:wght@400;500;700;900"
+    />
+    <title>DignityAI</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+      }
+      @keyframes bounceIn {
+        0% { transform: scale(0.8); opacity: 0; }
+        60% { transform: scale(1.1); opacity: 1; }
+        100% { transform: scale(1); }
+      }
+      .fade-in { animation: fadeIn 0.8s ease-in-out; }
+      .bounce-in { animation: bounceIn 0.6s ease-out; }
+      .pulse { animation: pulse 2s infinite ease-in-out; }
+      .border-fine { border: 1px solid #d1d5db; border-radius: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+      .bg-gradient { background: linear-gradient(135deg, #652bee, #8b5cf6); }
+      body { background-color: #f9fafb; }
+      .welcome-container { max-width: 640px; margin: 0 auto; }
+      .btn-hover { transition: all 0.3s ease; }
+      .btn-hover:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+      @media (max-width: 480px) {
+        .welcome-container { padding: 1rem; }
+        .text-[28px] { font-size: 24px; }
+        .min-h-80 { min-height: 60vh; }
+      }
+    </style>
+  </head>
+  <body class="bg-gradient-to-br from-purple-100 to-indigo-100">
+    <div id="welcome-page" class="relative flex size-full min-h-screen flex-col justify-between group/design-root overflow-x-hidden welcome-container fade-in" style='font-family: Manrope, "Noto Sans", sans-serif;'>
+      <div>
+        <div class="@container">
+          <div class="@[480px]:px-4 @[480px]:py-3">
+            <div class="w-full flex flex-col justify-center items-center overflow-hidden border-fine min-h-80 bg-white shadow-lg rounded-xl p-6">
+              <svg class="pulse" xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 256 256" fill="#652bee">
+                <path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"></path>
+              </svg>
+              <p class="text-[#652bee] text-lg font-medium mt-4 fade-in">Discover Knowledge with DignityAI</p>
+            </div>
+          </div>
+        </div>
+        <h2 class="text-[#131118] tracking-tight text-[28px] font-bold leading-tight px-4 text-center pb-3 pt-5 fade-in">Welcome to DignityAI</h2>
+        <p class="text-[#131118] text-base font-normal leading-normal pb-3 pt-1 px-4 text-center fade-in">Your AI companion for meaningful conversations and support, powered by Wikipedia.</p>
+      </div>
+      <div>
+        <div class="flex px-4 py-3">
+          <a href="chat.html" id="start-chat-btn" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-12 px-5 flex-1 bg-[#652bee] text-white text-base font-bold leading-normal tracking-[0.015em] btn-hover bounce-in">
+            <span class="truncate">Start Chatting</span>
+          </a>
+        </div>
+        <div class="h-5"></div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const startChatBtn = document.getElementById('start-chat-btn');
+        if (!startChatBtn) {
+          console.error('Start chat button not found');
+          alert('Error: Start chat button not found. Please check the console.');
+          return;
+        }
+        console.log('Welcome page loaded');
+      });
+    </script>
+  </body>
+  </html>
